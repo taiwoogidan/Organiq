@@ -9,6 +9,7 @@ const env = {
   NODE_ENV: process.env.NODE_ENV,
   REDIS_URL: process.env.REDIS_URL,
   CLIENT_URL: process.env.CLIENT_URL,
+  ISSUER: process.env.ISSUER,
 };
 
 export default env;

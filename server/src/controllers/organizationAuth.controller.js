@@ -1,5 +1,6 @@
 import env from "../config/env.js";
 import {
+  refreshTokenService,
   signinService,
   signupService,
 } from "../services/organizationAuth.service.js";
@@ -31,7 +32,7 @@ export const signin = async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: isProduction ? "none" : "lax",
-      maxAge: 15 * 60 * 1000,
+      maxAge: 1 * 60 * 1000,
     });
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
@@ -53,4 +54,36 @@ export const signin = async (req, res) => {
     });
   }
   // throw error;
+};
+
+export const refresh = async (req, res) => {
+  try {
+    const isProduction = env.NODE_ENV;
+    console.log(req.cookies.refreshToken);
+    const { newAccessToken, newRefreshToken } = await refreshTokenService(
+      req.cookies.refreshToken,
+    );
+    res.cookie("accessToken", newAccessToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: isProduction ? "none" : "lax",
+      maxAge: 1 * 60 * 1000,
+    });
+    res.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: isProduction ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+    res.status(200).json({
+      success: true,
+      message: "new access and refresh token generated",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
 };

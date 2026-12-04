@@ -1,8 +1,9 @@
 import express from "express";
-import router from "./routes/organizationAuth.route.js";
+import authRouter from "./routes/organizationAuth.route.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import env from "./config/env.js";
+import profileRouter from "./routes/profile.route.js";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(
   }),
 );
 app.use(cookieParser());
-app.use("/api/auth", router);
+app.use("/api/auth", authRouter);
+app.use("/api", profileRouter);
 
 export default app;

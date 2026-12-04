@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import {useNavigate} from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEye,
@@ -24,6 +25,8 @@ export default function Register() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const passwordRequirements = [
     {
@@ -113,6 +116,10 @@ export default function Register() {
         setLocation("");
         setPassword("");
         setConfirmPassword("");
+
+        setTimeout(() => {
+          navigate("/login");
+        }, 3000);
       } else {
         setError(data.message || "Registration failed. Please try again.");
       }

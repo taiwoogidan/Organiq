@@ -2,6 +2,7 @@ import Organization from "../models/Organization.js";
 import generateJWT from "../utils/generateJWT.js";
 import { hashData } from "../utils/hashData.js";
 import verifyHashedData from "../utils/verifyHashedData.js";
+import { verifyJWT } from "../utils/verifyJWT.js";
 
 export const signupService = async (data) => {
   let { name, phone, email, location, password } = data;
@@ -73,14 +74,14 @@ export const signinService = async (data) => {
     throw error;
   }
   const user = await Organization.findOne({ email }).select("+password");
-  console.log(user);
-  const userId = user._id;
-  console.log(user._id);
   if (!user) {
     const error = new Error("Invalid email or password");
     error.statusCode = 404;
     throw error;
   }
+  console.log(user);
+  const userId = user._id;
+  console.log(user._id);
   const verifyPassword = await verifyHashedData(user.password, password);
   if (!verifyPassword) {
     const error = new Error("Invalid email or password");
@@ -89,4 +90,32 @@ export const signinService = async (data) => {
   }
   const { accessToken, refreshToken } = await generateJWT(user._id);
   return { accessToken, refreshToken, userId };
+};
+
+
+export const refreshTokenService = async (data) => {
+  if (!data) {
+    const error = new Error("Invalid refresh token");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const decoded = await verifyJWT(data);
+
+  const user = await Organization.findById(decoded.userId);
+
+  if (!user) {
+    const error = new Error("Organization not found");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const { accessToken, refreshToken } = await generateJWT(
+    decoded.userId
+  );
+
+  return {
+    newAccessToken: accessToken,
+    newRefreshToken: refreshToken,
+  };
 };

@@ -1,4 +1,5 @@
 import Organization from "../models/Organization.js";
+import RefreshToken from "../models/RefreshToken.js";
 import generateJWT from "../utils/generateJWT.js";
 import { hashData } from "../utils/hashData.js";
 import verifyHashedData from "../utils/verifyHashedData.js";
@@ -92,7 +93,6 @@ export const signinService = async (data) => {
   return { accessToken, refreshToken, userId };
 };
 
-
 export const refreshTokenService = async (data) => {
   if (!data) {
     const error = new Error("Invalid refresh token");
@@ -102,20 +102,19 @@ export const refreshTokenService = async (data) => {
 
   const decoded = await verifyJWT(data);
 
-  const user = await Organization.findById(decoded.userId);
+  const user = await RefreshToken.findOne({ user: decoded.userId });
 
   if (!user) {
-    const error = new Error("Organization not found");
+    const error = new Error("Refresh token not found");
     error.statusCode = 401;
     throw error;
   }
 
-  const { accessToken, refreshToken } = await generateJWT(
-    decoded.userId
-  );
+  const { accessToken, refreshToken } = await generateJWT(decoded.userId);
 
   return {
     newAccessToken: accessToken,
     newRefreshToken: refreshToken,
+    user,
   };
 };

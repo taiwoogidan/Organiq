@@ -60,21 +60,27 @@ export const refresh = async (req, res) => {
   try {
     const isProduction = env.NODE_ENV;
     console.log(req.cookies.refreshToken);
-    const { newAccessToken, newRefreshToken } = await refreshTokenService(
+    const { newAccessToken, newRefreshToken, user } = await refreshTokenService(
       req.cookies.refreshToken,
     );
+    console.log(user);
+    console.log(user._id);
+    const userId = user.user;
+    console.log("This is refresh token route");
     res.cookie("accessToken", newAccessToken, {
       httpOnly: true,
       secure: true,
       sameSite: isProduction ? "none" : "lax",
       maxAge: 1 * 60 * 1000,
     });
+    const runRefreshToken = await generateRefreshToken(newRefreshToken, userId);
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: isProduction ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+    await user.deleteOne();
     res.status(200).json({
       success: true,
       message: "new access and refresh token generated",

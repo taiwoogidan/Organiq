@@ -171,7 +171,7 @@ export default function Home() {
               <div className="my-3 border-t border-slate-100" />
 
               <Link
-                to="/organization/login"
+                to="/login"
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
@@ -565,7 +565,7 @@ export default function Home() {
             <p className="mt-5 text-xs font-medium text-green-100">
               Already registered?{" "}
               <Link
-                to="/organization/login"
+                to="/login"
                 className="font-extrabold text-white underline underline-offset-4 hover:text-green-200"
               >
                 Sign in to your account
@@ -631,7 +631,7 @@ export default function Home() {
 
               <li>
                 <Link
-                  to="/organization/login"
+                  to="/login"
                   className="text-sm font-medium text-slate-500 hover:text-green-700"
                 >
                   Organization Login

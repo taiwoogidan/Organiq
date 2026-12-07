@@ -98,8 +98,14 @@ export const refresh = async (req, res) => {
 export const signout = async (req, res) => {
   try {
     const getCookies = await signoutService(req.cookies);
-    res.clearCookie("accessToken");
-    res.clearCookie("refreshToken");
+    const cookieOptions = {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      path: "/",
+    };
+    res.clearCookie("accessToken", cookieOptions);
+    res.clearCookie("refreshToken", cookieOptions);
     res.status(200).json({
       success: true,
       message: "Logout successful",

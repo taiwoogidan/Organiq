@@ -2,6 +2,7 @@ import env from "../config/env.js";
 import {
   refreshTokenService,
   signinService,
+  signoutService,
   signupService,
 } from "../services/organizationAuth.service.js";
 import { generateRefreshToken } from "../utils/generateRefreshToken.js";
@@ -91,5 +92,19 @@ export const refresh = async (req, res) => {
       success: false,
       message: error.message || "Internal server error",
     });
+  }
+};
+
+export const signout = async (req, res) => {
+  try {
+    const getCookies = await signoutService(req.cookies);
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken");
+    res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    console.error(error);
   }
 };

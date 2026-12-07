@@ -97,6 +97,22 @@ export default function Dashboard() {
     };
   }, []);
 
+  const signOut = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_SERVER}/api/auth/signout`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+      const data = await response.json();
+      console.log(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -171,8 +187,9 @@ export default function Dashboard() {
         {/* Sidebar Footer */}
         <div className="border-t border-slate-100 p-5">
           <Link
-            to="/organization/login"
+            to="/login"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600"
+            onClick={signOut}
           >
             <FontAwesomeIcon icon={faArrowRightFromBracket} />
             Sign out

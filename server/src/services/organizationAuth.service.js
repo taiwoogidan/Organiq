@@ -118,3 +118,13 @@ export const refreshTokenService = async (data) => {
     user,
   };
 };
+
+export const signoutService = async ({ accessToken, refreshToken }) => {
+  const decoded = await verifyJWT(refreshToken);
+  console.log(decoded);
+  console.log("Signout route");
+  console.log(decoded.userId);
+  const getToken = await RefreshToken.findOneAndDelete({
+    user: decoded.userId,
+  });
+};
